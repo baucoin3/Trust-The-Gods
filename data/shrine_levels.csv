@@ -1,0 +1,16 @@
+shrine_id,level,lumber,stone,willpower,artistry,flavour_text
+shrine_to_the_forest,1,3,0,0,0,The forest stirs with life.
+shrine_to_the_forest,2,5,0,0,0,Ancient trees yield their bounty.
+shrine_to_the_forest,3,9,0,0,0,The mysteries of the forest inspire the islanders.
+community_shrine,1,0,0,2,0,The community gathers in harmony.
+community_shrine,2,0,0,3,0,Petty disputes are set aside.
+community_shrine,3,0,0,4,0,A spirit of cooperation fills the island.
+guild_shrine,1,0,0,0,3,The guilds ply their craft.
+guild_shrine,2,0,0,0,8,Inspiration flows from the natural world.
+guild_shrine,3,0,0,0,12,Master artisans guide the work.
+shrine_to_the_sands,1,0,2,0,0,Sand and stone shape the island's shores.
+shrine_to_the_sands,2,0,4,0,0,Workers mix cement from the island's sands.
+shrine_to_the_sands,3,0,6,0,0,Treasures wash up along the sandy beaches.
+shrine_of_vengeance,1,0,0,6,0,Worshipers are overcome by dangerous emotion.
+shrine_of_vengeance,2,0,0,12,0,The spirit of vengeance grows stronger.
+shrine_of_vengeance,3,0,0,16,0,The priests channel the shrine's fearsome power.

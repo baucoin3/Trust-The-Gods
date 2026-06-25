@@ -1,0 +1,392 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Courier+Prime&display=swap');
+  .gf-cinzel { font-family: 'Cinzel', serif; }
+  .gf-garamond { font-family: 'EB Garamond', serif; }
+  .gf-courier { font-family: 'Courier Prime', monospace; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .game-shell {
+    width: 100%;
+    background: #1C3D4A;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: 'EB Garamond', serif;
+    min-height: 560px;
+  }
+
+  .top-bar {
+    background: #2C1F0E;
+    border-bottom: 2px solid #C9A84C;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .top-bar .turn-label {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: #C9A84C;
+    letter-spacing: 1px;
+  }
+  .phase-indicator {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+  }
+  .phase-pip {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: #9E9585;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.5px;
+  }
+  .phase-pip.active { color: #C9A84C; }
+  .phase-pip .diamond { font-size: 9px; }
+  .end-turn-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    background: #7B4F2E;
+    border: 1.5px solid #C9A84C;
+    color: #C9A84C;
+    padding: 4px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+
+  .main-area {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .left-panel {
+    width: 19%;
+    background: #E8D9B5;
+    border-right: 2px solid #7B4F2E;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: #2C1F0E;
+    letter-spacing: 2px;
+    text-align: center;
+    border-bottom: 1px solid #7B4F2E;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+  .work-name {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #7B4F2E;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .resource-row { margin-bottom: 8px; }
+  .resource-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    color: #2C1F0E;
+    letter-spacing: 1.5px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+  .resource-label .res-num {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    color: #7B4F2E;
+  }
+  .res-bar-track {
+    height: 8px;
+    background: #9E9585;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid #7B4F2E;
+  }
+  .res-bar-fill {
+    height: 100%;
+    background: #C9A84C;
+    border-radius: 1px;
+    transition: width 0.4s;
+  }
+  .res-bar-fill.done { background: #4A6741; }
+
+  .board-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .boost-counter {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2C1F0E;
+    border: 1.5px solid #C9A84C;
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #C9A84C;
+    letter-spacing: 0.5px;
+    z-index: 10;
+  }
+
+  .right-panel {
+    width: 19%;
+    background: #E8D9B5;
+    border-left: 2px solid #7B4F2E;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .effects-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .effect-entry {
+    font-size: 11px;
+    padding: 3px 5px;
+    border-radius: 3px;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.4;
+  }
+  .effect-entry.pos { color: #2C4A24; background: rgba(74,103,65,0.12); }
+  .effect-entry.neg { color: #5A1A10; background: rgba(139,46,26,0.12); }
+  .effect-entry.info { color: #5A4A2A; background: rgba(123,79,46,0.1); }
+  .effect-arrow { font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+  .phase-divider {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    color: #7B4F2E;
+    letter-spacing: 1px;
+    text-align: center;
+    border-top: 1px solid #9E9585;
+    border-bottom: 1px solid #9E9585;
+    padding: 3px 0;
+    margin: 6px 0;
+  }
+
+  .shrine-card-on-board {
+    position: absolute;
+    background: #E8D9B5;
+    border: 1.5px solid #7B4F2E;
+    border-radius: 4px;
+    padding: 4px 5px;
+    font-size: 9px;
+    text-align: center;
+    width: 58px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .shrine-card-on-board:hover { transform: scale(1.12); z-index: 20; }
+  .shrine-card-on-board.boostable { border-color: #C9A84C; box-shadow: 0 0 0 2px rgba(201,168,76,0.4); }
+  .shrine-card-on-board .s-name {
+    font-family: 'Cinzel', serif;
+    font-size: 7.5px;
+    color: #2C1F0E;
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .shrine-card-on-board .s-level {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    color: #C9A84C;
+  }
+  .shrine-card-on-board .s-icon {
+    font-size: 14px;
+    color: #7B4F2E;
+    margin-bottom: 1px;
+  }
+
+  .site-empty {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px dashed #9E9585;
+    background: rgba(158,149,133,0.15);
+  }
+</style>
+
+<div class="game-shell">
+  <div class="top-bar">
+    <span class="turn-label gf-cinzel">Turn 7</span>
+    <div class="phase-indicator">
+      <span class="phase-pip gf-cinzel"><span class="diamond">◇</span> Phase I — Event</span>
+      <span class="phase-pip active gf-cinzel"><span class="diamond">◆</span> Phase II — Shrines</span>
+    </div>
+    <button class="end-turn-btn gf-cinzel">End Turn</button>
+  </div>
+
+  <div class="main-area">
+    <div class="left-panel">
+      <div class="panel-title gf-cinzel">The Work</div>
+      <div class="work-name gf-cinzel">Great Temple</div>
+
+      <div class="resource-row">
+        <div class="resource-label gf-cinzel">Lumber <span class="res-num gf-courier">64/80</span></div>
+        <div class="res-bar-track"><div class="res-bar-fill" style="width:80%"></div></div>
+      </div>
+      <div class="resource-row">
+        <div class="resource-label gf-cinzel">Stone <span class="res-num gf-courier">60/150</span></div>
+        <div class="res-bar-track"><div class="res-bar-fill" style="width:40%"></div></div>
+      </div>
+      <div class="resource-row">
+        <div class="resource-label gf-cinzel">Willpower <span class="res-num gf-courier">38/60</span></div>
+        <div class="res-bar-track"><div class="res-bar-fill" style="width:63%"></div></div>
+      </div>
+      <div class="resource-row">
+        <div class="resource-label gf-cinzel">Artistry <span class="res-num gf-courier">18/60</span></div>
+        <div class="res-bar-track"><div class="res-bar-fill" style="width:30%"></div></div>
+      </div>
+
+      <div style="margin-top:auto; border-top:1px solid #9E9585; padding-top:8px;">
+        <div style="font-family:'EB Garamond',serif; font-size:10px; color:#7B4F2E; font-style:italic; text-align:center; line-height:1.4;">
+          The gods watch and wait for the temple to rise…
+        </div>
+      </div>
+    </div>
+
+    <div class="board-area">
+      <div class="boost-counter gf-cinzel">Boosts remaining: 2</div>
+      <svg width="100%" height="100%" viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="forest-pat" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#3A5530"/>
+            <circle cx="3" cy="3" r="1.5" fill="#2D4226" opacity="0.7"/>
+            <circle cx="9" cy="7" r="1.5" fill="#2D4226" opacity="0.7"/>
+            <circle cx="6" cy="10" r="1" fill="#4A6741" opacity="0.5"/>
+          </pattern>
+          <pattern id="mountain-pat" x="0" y="0" width="14" height="10" patternUnits="userSpaceOnUse">
+            <rect width="14" height="10" fill="#6B6560"/>
+            <polygon points="0,10 4,3 8,10" fill="#5A5550" opacity="0.6"/>
+            <polygon points="6,10 11,2 14,8 14,10" fill="#7A7570" opacity="0.5"/>
+          </pattern>
+          <pattern id="village-pat" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#B8935A"/>
+            <rect x="1" y="5" width="4" height="4" fill="#A07840" opacity="0.5"/>
+            <rect x="7" y="4" width="3" height="5" fill="#A07840" opacity="0.5"/>
+            <polygon points="1,5 3,2 5,5" fill="#8B6430" opacity="0.4"/>
+            <polygon points="7,4 8.5,1.5 10,4" fill="#8B6430" opacity="0.4"/>
+          </pattern>
+          <pattern id="holy-pat" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+            <rect width="16" height="16" fill="#7A5FA0"/>
+            <line x1="8" y1="0" x2="8" y2="16" stroke="#6A4F90" stroke-width="1" opacity="0.5"/>
+            <line x1="0" y1="8" x2="16" y2="8" stroke="#6A4F90" stroke-width="1" opacity="0.5"/>
+            <circle cx="8" cy="8" r="2" fill="#9A7FC0" opacity="0.4"/>
+          </pattern>
+          <pattern id="harbour-pat" x="0" y="0" width="20" height="8" patternUnits="userSpaceOnUse">
+            <rect width="20" height="8" fill="#2E6080"/>
+            <path d="M0,4 Q5,1 10,4 Q15,7 20,4" stroke="#1E4A60" stroke-width="1" fill="none" opacity="0.7"/>
+          </pattern>
+          <filter id="coast-shadow">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#0a1f28" flood-opacity="0.5"/>
+          </filter>
+        </defs>
+
+        <g filter="url(#coast-shadow)">
+          <polygon points="120,30 210,20 290,35 340,80 360,150 320,240 340,320 290,400 200,440 130,410 80,350 60,260 90,180 70,100" fill="url(#forest-pat)" stroke="#2C1F0E" stroke-width="2.5"/>
+
+          <polygon points="120,30 210,20 270,40 240,130 160,140 90,110 70,100" fill="url(#village-pat)" stroke="#2C1F0E" stroke-width="2"/>
+          <polygon points="210,20 290,35 310,90 270,40" fill="url(#mountain-pat)" stroke="#2C1F0E" stroke-width="2"/>
+          <polygon points="270,40 310,90 340,80 360,150 300,180 240,130 270,40" fill="url(#mountain-pat)" stroke="#2C1F0E" stroke-width="2"/>
+          <polygon points="90,110 160,140 240,130 300,180 260,260 180,280 100,250 60,180 90,110" fill="url(#forest-pat)" stroke="#2C1F0E" stroke-width="2"/>
+          <polygon points="300,180 360,150 320,240 260,260" fill="url(#harbour-pat)" stroke="#2C1F0E" stroke-width="2"/>
+          <polygon points="100,250 180,280 200,360 140,380 80,350 60,260" fill="url(#holy-pat)" stroke="#2C1F0E" stroke-width="2"/>
+          <polygon points="180,280 260,260 320,240 340,320 290,400 200,440 140,380 200,360" fill="url(#forest-pat)" stroke="#2C1F0E" stroke-width="2"/>
+        </g>
+
+        <text x="160" y="75" font-family="Cinzel, serif" font-size="9" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Village</text>
+        <text x="305" y="65" font-family="Cinzel, serif" font-size="8" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Mountain</text>
+        <text x="295" y="130" font-family="Cinzel, serif" font-size="8" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Mountain</text>
+        <text x="185" y="200" font-family="Cinzel, serif" font-size="9" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Forest</text>
+        <text x="320" y="210" font-family="Cinzel, serif" font-size="8" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Harbour</text>
+        <text x="130" y="320" font-family="Cinzel, serif" font-size="8" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Holy Center</text>
+        <text x="230" y="360" font-family="Cinzel, serif" font-size="9" fill="#E8D9B5" opacity="0.9" text-anchor="middle">Forest</text>
+
+        <circle cx="155" cy="95" r="7" fill="none" stroke="#9E9585" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.8"/>
+        <circle cx="215" cy="160" r="7" fill="none" stroke="#9E9585" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.8"/>
+        <circle cx="305" cy="115" r="7" fill="none" stroke="#9E9585" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.8"/>
+        <circle cx="200" cy="310" r="7" fill="none" stroke="#9E9585" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.8"/>
+      </svg>
+
+      <div class="shrine-card-on-board boostable" style="left:120px; top:52px;">
+        <div class="s-icon"><i class="ti ti-trees" aria-hidden="true"></i></div>
+        <div class="s-name gf-cinzel">Forest</div>
+        <div class="s-level gf-cinzel">II</div>
+      </div>
+
+      <div class="shrine-card-on-board boostable" style="left:255px; top:95px;">
+        <div class="s-icon"><i class="ti ti-mountain" aria-hidden="true"></i></div>
+        <div class="s-name gf-cinzel">Mtn King</div>
+        <div class="s-level gf-cinzel">III</div>
+      </div>
+
+      <div class="shrine-card-on-board" style="left:155px; top:175px;">
+        <div class="s-icon"><i class="ti ti-sparkles" aria-hidden="true"></i></div>
+        <div class="s-name gf-cinzel">Oracle</div>
+        <div class="s-level gf-cinzel">I</div>
+      </div>
+
+      <div class="shrine-card-on-board" style="left:270px; top:210px;">
+        <div class="s-icon"><i class="ti ti-anchor" aria-hidden="true"></i></div>
+        <div class="s-name gf-cinzel">Sands</div>
+        <div class="s-level gf-cinzel">II</div>
+      </div>
+
+      <div class="shrine-card-on-board" style="left:95px; top:295px; border-color:#8B2E1A; box-shadow:0 0 0 2px rgba(139,46,26,0.4);">
+        <div class="s-icon" style="color:#8B2E1A;"><i class="ti ti-flame" aria-hidden="true"></i></div>
+        <div class="s-name gf-cinzel" style="color:#8B2E1A;">Vengeance</div>
+        <div class="s-level gf-cinzel" style="color:#8B2E1A;">I ☠</div>
+      </div>
+
+      <div class="shrine-card-on-board boostable" style="left:220px; top:340px;">
+        <div class="s-icon"><i class="ti ti-music" aria-hidden="true"></i></div>
+        <div class="s-name gf-cinzel">Garden</div>
+        <div class="s-level gf-cinzel">III</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="panel-title gf-cinzel">This Turn</div>
+
+      <div class="phase-divider gf-cinzel">Phase I — Event</div>
+      <div class="effects-list">
+        <div class="effect-entry pos gf-garamond"><span class="effect-arrow">▲</span><span>+50% Artistry production</span></div>
+        <div class="effect-entry neg gf-garamond"><span class="effect-arrow">▼</span><span>Villages blocked from boosting</span></div>
+        <div class="effect-entry neg gf-garamond"><span class="effect-arrow">▼</span><span>−25% production in Villages</span></div>
+
+        <div class="phase-divider gf-cinzel" style="margin-top:4px;">Phase II — Shrines</div>
+        <div class="effect-entry pos gf-garamond"><span class="effect-arrow">▲</span><span>Forest: +5 Lumber</span></div>
+        <div class="effect-entry pos gf-garamond"><span class="effect-arrow">▲</span><span>Mtn King: +20 Stone</span></div>
+        <div class="effect-entry info gf-garamond"><span class="effect-arrow">→</span><span>Oracle: no output</span></div>
+        <div class="effect-entry pos gf-garamond"><span class="effect-arrow">▲</span><span>Sands: +8 Stone</span></div>
+        <div class="effect-entry neg gf-garamond"><span class="effect-arrow">▼</span><span>Vengeance downgraded (no boost)</span></div>
+        <div class="effect-entry pos gf-garamond"><span class="effect-arrow">▲</span><span>Garden: +3 Artistry</span></div>
+        <div class="effect-entry pos gf-garamond"><span class="effect-arrow">▲</span><span>Garden: +2 Artistry (Willpower%)</span></div>
+      </div>
+    </div>
+  </div>
+</div>

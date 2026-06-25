@@ -1,0 +1,262 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Courier+Prime&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .event-shell {
+    width: 100%;
+    background: #1C3D4A;
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: 'EB Garamond', serif;
+    min-height: 560px;
+    position: relative;
+  }
+
+  .top-bar {
+    background: #2C1F0E;
+    border-bottom: 2px solid #C9A84C;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .turn-label { font-family: 'Cinzel', serif; font-size: 13px; color: #C9A84C; letter-spacing: 1px; }
+  .phase-indicator { display: flex; gap: 12px; flex: 1; justify-content: center; }
+  .phase-pip { font-family: 'Cinzel', serif; font-size: 11px; color: #9E9585; display: flex; align-items: center; gap: 5px; letter-spacing: 0.5px; }
+  .phase-pip.active { color: #C9A84C; }
+
+  .board-dimmed {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10,20,28,0.62);
+  }
+
+  .board-bg {
+    position: absolute;
+    top: 36px; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+  }
+
+  .cards-row {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 0 12px;
+  }
+
+  .event-card {
+    width: 200px;
+    background: #E8D9B5;
+    border: 3px solid #7B4F2E;
+    border-radius: 8px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .event-card:hover { transform: scale(1.03); }
+  .event-card.selected { border-color: #C9A84C; box-shadow: 0 0 0 3px rgba(201,168,76,0.5); }
+
+  .card-header {
+    background: #2C1F0E;
+    padding: 10px 12px 8px;
+    text-align: center;
+    border-bottom: 2px solid #7B4F2E;
+  }
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: #C9A84C;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+  }
+  .card-icon {
+    font-size: 28px;
+    color: #C9A84C;
+    text-align: center;
+    padding: 10px 0 6px;
+  }
+
+  .card-flavour {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: #5A4A2A;
+    padding: 0 12px 10px;
+    line-height: 1.5;
+    border-bottom: 1px solid #9E9585;
+    text-align: center;
+  }
+
+  .card-effects { padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; }
+  .card-effect {
+    font-family: 'EB Garamond', serif;
+    font-size: 11px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    line-height: 1.4;
+  }
+  .card-effect.pos { color: #2C4A24; background: rgba(74,103,65,0.15); }
+  .card-effect.neg { color: #5A1A10; background: rgba(139,46,26,0.15); }
+  .card-effect-arrow { flex-shrink: 0; font-size: 10px; margin-top: 1px; }
+
+  .card-footer {
+    padding: 8px 12px 10px;
+    border-top: 1px solid #9E9585;
+    text-align: center;
+  }
+  .choose-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    background: #7B4F2E;
+    border: 1.5px solid #C9A84C;
+    color: #C9A84C;
+    padding: 5px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    width: 100%;
+    transition: background 0.15s;
+  }
+  .choose-btn:hover { background: #C9A84C; color: #2C1F0E; }
+
+  .corner-ornament {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #C9A84C;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .corner-ornament.tl { top: 5px; left: 8px; }
+  .corner-ornament.tr { top: 5px; right: 8px; }
+  .corner-ornament.bl { bottom: 5px; left: 8px; }
+  .corner-ornament.br { bottom: 5px; right: 8px; }
+
+  .phase1-label {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #E8D9B5;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+
+  .or-divider {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: #E8D9B5;
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+    padding-top: 120px;
+  }
+</style>
+
+<div class="event-shell">
+  <div class="top-bar">
+    <span class="turn-label" style="font-family:'Cinzel',serif;">Turn 7</span>
+    <div class="phase-indicator">
+      <span class="phase-pip active" style="font-family:'Cinzel',serif;"><span>◆</span> Phase I — Event</span>
+      <span class="phase-pip" style="font-family:'Cinzel',serif;"><span>◇</span> Phase II — Shrines</span>
+    </div>
+  </div>
+
+  <div class="board-bg">
+    <svg width="100%" height="100%" viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg" opacity="0.35">
+      <defs>
+        <pattern id="fp" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#3A5530"/>
+          <circle cx="3" cy="3" r="1.5" fill="#2D4226" opacity="0.7"/>
+          <circle cx="9" cy="7" r="1.5" fill="#2D4226" opacity="0.7"/>
+        </pattern>
+        <pattern id="mp" x="0" y="0" width="14" height="10" patternUnits="userSpaceOnUse">
+          <rect width="14" height="10" fill="#6B6560"/>
+          <polygon points="0,10 4,3 8,10" fill="#5A5550" opacity="0.6"/>
+        </pattern>
+        <pattern id="vp" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#B8935A"/>
+          <rect x="1" y="5" width="4" height="4" fill="#A07840" opacity="0.5"/>
+        </pattern>
+        <pattern id="hp" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+          <rect width="16" height="16" fill="#7A5FA0"/>
+          <circle cx="8" cy="8" r="2" fill="#9A7FC0" opacity="0.4"/>
+        </pattern>
+      </defs>
+      <polygon points="120,30 210,20 290,35 340,80 360,150 320,240 340,320 290,400 200,440 130,410 80,350 60,260 90,180 70,100" fill="url(#fp)" stroke="#2C1F0E" stroke-width="2.5"/>
+      <polygon points="120,30 210,20 270,40 240,130 160,140 90,110 70,100" fill="url(#vp)" stroke="#2C1F0E" stroke-width="2"/>
+      <polygon points="270,40 310,90 340,80 360,150 300,180 240,130 270,40" fill="url(#mp)" stroke="#2C1F0E" stroke-width="2"/>
+      <polygon points="100,250 180,280 200,360 140,380 80,350 60,260" fill="url(#hp)" stroke="#2C1F0E" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="board-dimmed">
+    <div style="position:relative; width:100%;">
+      <div class="phase1-label">Choose one event</div>
+      <div class="cards-row" style="justify-content:center; margin-top:28px;">
+
+        <div class="event-card">
+          <div class="corner-ornament tl">✦</div>
+          <div class="corner-ornament tr">✦</div>
+          <div class="corner-ornament bl">✦</div>
+          <div class="corner-ornament br">✦</div>
+          <div class="card-header">
+            <div class="card-title">Summer Festival</div>
+          </div>
+          <div class="card-icon"><i class="ti ti-sun" aria-hidden="true"></i></div>
+          <div class="card-flavour">
+            The people of the island dance and parade through the towns with torches and flowers.
+          </div>
+          <div class="card-effects">
+            <div class="card-effect pos"><span class="card-effect-arrow">▲</span><span>+50% Artistry production this turn</span></div>
+            <div class="card-effect neg"><span class="card-effect-arrow">▼</span><span>Village shrines cannot be boosted; −25% production</span></div>
+          </div>
+          <div class="card-footer">
+            <button class="choose-btn">Choose</button>
+          </div>
+        </div>
+
+        <div class="or-divider">or</div>
+
+        <div class="event-card selected">
+          <div class="corner-ornament tl">✦</div>
+          <div class="corner-ornament tr">✦</div>
+          <div class="corner-ornament bl">✦</div>
+          <div class="corner-ornament br">✦</div>
+          <div class="card-header">
+            <div class="card-title">Motherlode</div>
+          </div>
+          <div class="card-icon"><i class="ti ti-pick" aria-hidden="true"></i></div>
+          <div class="card-flavour">
+            Miners have found a huge quantity of high-quality stone and valuable minerals.
+          </div>
+          <div class="card-effects">
+            <div class="card-effect pos"><span class="card-effect-arrow">▲</span><span>Gain 20 Stone and 5 Artistry</span></div>
+            <div class="card-effect neg"><span class="card-effect-arrow">▼</span><span>Lose 10 Willpower</span></div>
+          </div>
+          <div class="card-footer">
+            <button class="choose-btn" style="background:#C9A84C; color:#2C1F0E;">Selected ✓</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

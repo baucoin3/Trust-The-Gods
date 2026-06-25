@@ -1,0 +1,336 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .draft-shell {
+    width: 100%;
+    background: #1C3D4A;
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: 'EB Garamond', serif;
+    min-height: 560px;
+    position: relative;
+  }
+
+  .board-bg-draft {
+    position: absolute; top:0; left:0; right:0; bottom:0; overflow:hidden; opacity:0.2;
+  }
+
+  .draft-overlay {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 560px;
+  }
+
+  .draft-header {
+    background: #2C1F0E;
+    border-bottom: 2px solid #C9A84C;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .draft-header-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    color: #C9A84C;
+    letter-spacing: 1px;
+  }
+  .draft-counter {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: #E8D9B5;
+    letter-spacing: 0.5px;
+  }
+  .draft-counter span {
+    color: #C9A84C;
+    font-size: 14px;
+  }
+
+  .draft-body {
+    display: flex;
+    flex: 1;
+    gap: 0;
+    padding: 14px 14px 10px;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .shrine-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .s-draft-card {
+    background: #E8D9B5;
+    border: 1.5px solid #7B4F2E;
+    border-radius: 6px;
+    padding: 8px 6px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+  }
+  .s-draft-card:hover { transform: scale(1.05); border-color: #C9A84C; }
+  .s-draft-card.selected { border-color: #C9A84C; background: #F0E4C0; }
+  .s-draft-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 3px; right: 5px;
+    font-size: 9px;
+    color: #C9A84C;
+    font-weight: bold;
+  }
+  .s-draft-card.dimmed { opacity: 0.4; cursor: default; }
+  .s-draft-card.dimmed:hover { transform: none; border-color: #7B4F2E; }
+
+  .sd-icon { font-size: 20px; color: #7B4F2E; }
+  .sd-icon.selected-col { color: #C9A84C; }
+  .sd-name {
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    color: #2C1F0E;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .sd-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 7px;
+    color: #7B4F2E;
+    background: rgba(123,79,46,0.12);
+    border-radius: 3px;
+    padding: 1px 5px;
+    letter-spacing: 0.5px;
+  }
+  .sd-desc {
+    font-size: 8.5px;
+    color: #5A4A2A;
+    text-align: center;
+    line-height: 1.35;
+    font-style: italic;
+    margin-top: 1px;
+  }
+
+  .selected-panel {
+    width: 140px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .selected-panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #C9A84C;
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid #C9A84C;
+    padding-bottom: 5px;
+    text-align: center;
+  }
+
+  .selected-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .selected-slot {
+    height: 34px;
+    border: 1.5px dashed #9E9585;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .selected-slot.filled {
+    border: 1.5px solid #C9A84C;
+    background: rgba(201,168,76,0.1);
+    padding: 0 6px;
+    justify-content: flex-start;
+  }
+  .slot-empty-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    color: #9E9585;
+    letter-spacing: 1px;
+  }
+  .slot-filled-name {
+    font-family: 'Cinzel', serif;
+    font-size: 8.5px;
+    color: #2C1F0E;
+    line-height: 1.3;
+  }
+  .slot-filled-icon { font-size: 14px; color: #C9A84C; flex-shrink: 0; }
+
+  .begin-btn-wrap { text-align: center; padding-top: 4px; }
+  .begin-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    background: #C9A84C;
+    border: 2px solid #C9A84C;
+    color: #2C1F0E;
+    padding: 7px 22px;
+    border-radius: 20px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    width: 100%;
+  }
+  .begin-btn.locked {
+    background: #4A3A28;
+    border-color: #7B4F2E;
+    color: #9E9585;
+    cursor: not-allowed;
+  }
+</style>
+
+<div class="draft-shell">
+  <div class="board-bg-draft">
+    <svg width="100%" height="100%" viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="fp2" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#3A5530"/>
+          <circle cx="3" cy="3" r="1.5" fill="#2D4226" opacity="0.7"/>
+          <circle cx="9" cy="7" r="1.5" fill="#2D4226" opacity="0.7"/>
+        </pattern>
+        <pattern id="vp2" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#B8935A"/>
+          <rect x="1" y="5" width="4" height="4" fill="#A07840" opacity="0.5"/>
+        </pattern>
+        <pattern id="mp2" x="0" y="0" width="14" height="10" patternUnits="userSpaceOnUse">
+          <rect width="14" height="10" fill="#6B6560"/>
+          <polygon points="0,10 4,3 8,10" fill="#5A5550" opacity="0.6"/>
+        </pattern>
+        <pattern id="hp2" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+          <rect width="16" height="16" fill="#7A5FA0"/>
+          <circle cx="8" cy="8" r="2" fill="#9A7FC0" opacity="0.4"/>
+        </pattern>
+      </defs>
+      <polygon points="120,30 210,20 290,35 340,80 360,150 320,240 340,320 290,400 200,440 130,410 80,350 60,260 90,180 70,100" fill="url(#fp2)" stroke="#2C1F0E" stroke-width="2.5"/>
+      <polygon points="120,30 210,20 270,40 240,130 160,140 90,110 70,100" fill="url(#vp2)" stroke="#2C1F0E" stroke-width="2"/>
+      <polygon points="270,40 310,90 340,80 360,150 300,180 240,130 270,40" fill="url(#mp2)" stroke="#2C1F0E" stroke-width="2"/>
+      <polygon points="100,250 180,280 200,360 140,380 80,350 60,260" fill="url(#hp2)" stroke="#2C1F0E" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="draft-overlay">
+    <div class="draft-header">
+      <div class="draft-header-title">Choose Your Shrines</div>
+      <div class="draft-counter">Selected: <span>3</span> / 8</div>
+    </div>
+
+    <div class="draft-body">
+      <div class="shrine-grid">
+        <div class="s-draft-card selected">
+          <i class="ti ti-trees sd-icon selected-col" aria-hidden="true"></i>
+          <div class="sd-name">Shrine to the Forest</div>
+          <div class="sd-tag">Lumber</div>
+          <div class="sd-desc">+3 Lumber/turn. Grows with nature's blessing.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-axe sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Shrine of the Woodcutter</div>
+          <div class="sd-tag">Lumber</div>
+          <div class="sd-desc">+25 Lumber. Self-boosts every turn.</div>
+        </div>
+        <div class="s-draft-card selected">
+          <i class="ti ti-mountain sd-icon selected-col" aria-hidden="true"></i>
+          <div class="sd-name">Shrine to the Mountain King</div>
+          <div class="sd-tag">Stone</div>
+          <div class="sd-desc">+10 Stone every other turn.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-flame sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Shrine of Vengeance</div>
+          <div class="sd-tag">Willpower</div>
+          <div class="sd-desc">+6 Willpower. Downgrades if not boosted.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-users sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Community Shrine</div>
+          <div class="sd-tag">Willpower</div>
+          <div class="sd-desc">+2 Willpower. Protects from negative events.</div>
+        </div>
+        <div class="s-draft-card selected">
+          <i class="ti ti-music sd-icon selected-col" aria-hidden="true"></i>
+          <div class="sd-name">Garden Shrine</div>
+          <div class="sd-tag">Artistry</div>
+          <div class="sd-desc">+1 Artistry. Scales with Willpower.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-sparkles sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">The Oracle</div>
+          <div class="sd-tag">Non-Resource</div>
+          <div class="sd-desc">Peek at future events before choosing.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-anchor sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Shrine to the Sands</div>
+          <div class="sd-tag">Stone</div>
+          <div class="sd-desc">+2 Stone. More per Harbour shrine.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-palette sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Guild Shrine</div>
+          <div class="sd-tag">Artistry</div>
+          <div class="sd-desc">+3 Artistry in Village. Changes by region.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-infinity sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Chaos Shrine</div>
+          <div class="sd-tag">Non-Resource</div>
+          <div class="sd-desc">Swaps shrine locations every turn.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-scale sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Lady of Justice</div>
+          <div class="sd-tag">Multi-Resource</div>
+          <div class="sd-desc">Converts resources up the chain each level.</div>
+        </div>
+        <div class="s-draft-card">
+          <i class="ti ti-ship sd-icon" aria-hidden="true"></i>
+          <div class="sd-name">Shrine to the Voyager</div>
+          <div class="sd-tag">Multi-Resource</div>
+          <div class="sd-desc">Moves each turn. Produces by location.</div>
+        </div>
+      </div>
+
+      <div class="selected-panel">
+        <div class="selected-panel-title">Selected</div>
+        <div class="selected-slots">
+          <div class="selected-slot filled">
+            <i class="ti ti-trees slot-filled-icon" aria-hidden="true"></i>
+            <div class="slot-filled-name">Shrine to the Forest</div>
+          </div>
+          <div class="selected-slot filled">
+            <i class="ti ti-mountain slot-filled-icon" aria-hidden="true"></i>
+            <div class="slot-filled-name">Mtn King</div>
+          </div>
+          <div class="selected-slot filled">
+            <i class="ti ti-music slot-filled-icon" aria-hidden="true"></i>
+            <div class="slot-filled-name">Garden Shrine</div>
+          </div>
+          <div class="selected-slot"><span class="slot-empty-label">+ slot</span></div>
+          <div class="selected-slot"><span class="slot-empty-label">+ slot</span></div>
+          <div class="selected-slot"><span class="slot-empty-label">+ slot</span></div>
+          <div class="selected-slot"><span class="slot-empty-label">+ slot</span></div>
+          <div class="selected-slot"><span class="slot-empty-label">+ slot</span></div>
+        </div>
+        <div class="begin-btn-wrap">
+          <button class="begin-btn locked">Begin → (5 more)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
